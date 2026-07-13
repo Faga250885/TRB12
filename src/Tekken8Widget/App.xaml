@@ -1,0 +1,141 @@
+<Application x:Class="Tekken8Widget.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <!-- Vector replica of Assets/Icons/TRB12.ico's source SVG, shared by the bar's logo and the
+             About window - crisp at any size instead of scaling a raster copy. -->
+        <DrawingImage x:Key="LogoImage">
+            <DrawingImage.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#A12CE5">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry Rect="0,0,734,734" RadiusX="111" RadiusY="111"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#D9D9D9">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry Rect="84.33,404.838,106.664,277.326" RadiusX="47" RadiusY="47">
+                                <RectangleGeometry.Transform>
+                                    <RotateTransform Angle="-45" CenterX="84.33" CenterY="404.838"/>
+                                </RectangleGeometry.Transform>
+                            </RectangleGeometry>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <DrawingGroup Opacity="0.8">
+                        <GeometryDrawing Brush="#D9D9D9">
+                            <GeometryDrawing.Geometry>
+                                <RectangleGeometry Rect="182.379,306.789,106.664,277.326" RadiusX="47" RadiusY="47">
+                                    <RectangleGeometry.Transform>
+                                        <RotateTransform Angle="-45" CenterX="182.379" CenterY="306.789"/>
+                                    </RectangleGeometry.Transform>
+                                </RectangleGeometry>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                    <DrawingGroup Opacity="0.6">
+                        <GeometryDrawing Brush="#D9D9D9">
+                            <GeometryDrawing.Geometry>
+                                <RectangleGeometry Rect="280.429,208.739,106.664,277.326" RadiusX="47" RadiusY="47">
+                                    <RectangleGeometry.Transform>
+                                        <RotateTransform Angle="-45" CenterX="280.429" CenterY="208.739"/>
+                                    </RectangleGeometry.Transform>
+                                </RectangleGeometry>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                    <DrawingGroup Opacity="0.2">
+                        <GeometryDrawing Brush="#D9D9D9">
+                            <GeometryDrawing.Geometry>
+                                <RectangleGeometry Rect="378.478,110.69,106.664,277.326" RadiusX="47" RadiusY="47">
+                                    <RectangleGeometry.Transform>
+                                        <RotateTransform Angle="-45" CenterX="378.478" CenterY="110.69"/>
+                                    </RectangleGeometry.Transform>
+                                </RectangleGeometry>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                    <GeometryDrawing Brush="#D9D9D9">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry Rect="378.478,698.987,106.664,277.326" RadiusX="47" RadiusY="47">
+                                <RectangleGeometry.Transform>
+                                    <RotateTransform Angle="-135" CenterX="378.478" CenterY="698.987"/>
+                                </RectangleGeometry.Transform>
+                            </RectangleGeometry>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+
+        <!-- Same mark, with the background rect made transparent instead of removed - used in the
+             bar itself, where the black bar is already the backdrop. LogoImage (with the purple
+             square) stays as the "full" logo mark for the About window and the exe/tray icon.
+             The rect has to stay in the geometry (just invisible) because DrawingImage infers its
+             own natural size from the union of its drawings' bounds - dropping it entirely shrinks
+             that bounding box down to just the diagonal bars, which throws off any Image bound to
+             a fixed size expecting the original 734x734 square. -->
+        <DrawingImage x:Key="LogoImageNoBackground">
+            <DrawingImage.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="Transparent">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry Rect="0,0,734,734" RadiusX="111" RadiusY="111"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#D9D9D9">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry Rect="84.33,404.838,106.664,277.326" RadiusX="47" RadiusY="47">
+                                <RectangleGeometry.Transform>
+                                    <RotateTransform Angle="-45" CenterX="84.33" CenterY="404.838"/>
+                                </RectangleGeometry.Transform>
+                            </RectangleGeometry>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <DrawingGroup Opacity="0.8">
+                        <GeometryDrawing Brush="#D9D9D9">
+                            <GeometryDrawing.Geometry>
+                                <RectangleGeometry Rect="182.379,306.789,106.664,277.326" RadiusX="47" RadiusY="47">
+                                    <RectangleGeometry.Transform>
+                                        <RotateTransform Angle="-45" CenterX="182.379" CenterY="306.789"/>
+                                    </RectangleGeometry.Transform>
+                                </RectangleGeometry>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                    <DrawingGroup Opacity="0.6">
+                        <GeometryDrawing Brush="#D9D9D9">
+                            <GeometryDrawing.Geometry>
+                                <RectangleGeometry Rect="280.429,208.739,106.664,277.326" RadiusX="47" RadiusY="47">
+                                    <RectangleGeometry.Transform>
+                                        <RotateTransform Angle="-45" CenterX="280.429" CenterY="208.739"/>
+                                    </RectangleGeometry.Transform>
+                                </RectangleGeometry>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                    <DrawingGroup Opacity="0.2">
+                        <GeometryDrawing Brush="#D9D9D9">
+                            <GeometryDrawing.Geometry>
+                                <RectangleGeometry Rect="378.478,110.69,106.664,277.326" RadiusX="47" RadiusY="47">
+                                    <RectangleGeometry.Transform>
+                                        <RotateTransform Angle="-45" CenterX="378.478" CenterY="110.69"/>
+                                    </RectangleGeometry.Transform>
+                                </RectangleGeometry>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                    <GeometryDrawing Brush="#D9D9D9">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry Rect="378.478,698.987,106.664,277.326" RadiusX="47" RadiusY="47">
+                                <RectangleGeometry.Transform>
+                                    <RotateTransform Angle="-135" CenterX="378.478" CenterY="698.987"/>
+                                </RectangleGeometry.Transform>
+                            </RectangleGeometry>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+    </Application.Resources>
+</Application>

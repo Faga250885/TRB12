@@ -1,0 +1,242 @@
+<Window x:Class="Tekken8Widget.MainWindow"
+        x:Name="RootWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        mc:Ignorable="d"
+        Title="TRB12"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStartupLocation="Manual"
+        FontFamily="pack://application:,,,/Assets/Fonts/RobotoCondensed-VariableFont_wght.ttf#Roboto Condensed"
+        FontSize="14"
+        SizeChanged="Window_SizeChanged"
+        Loaded="Window_Loaded">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#111111"/>
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#6E6E6E"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Plain hit-testable icon button - no default WPF button chrome (hover/press borders). -->
+        <Style x:Key="IconButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <!-- Expanded group: session summary bar (top) + the logo/chips/hamburger bar (below). Both
+             slide and hide together as one unit when minimized. -->
+        <StackPanel x:Name="ExpandedGroup">
+            <StackPanel.RenderTransform>
+                <TranslateTransform x:Name="ExpandedBarTransform"/>
+            </StackPanel.RenderTransform>
+
+            <Border x:Name="SessionBar" Background="#B3000000" CornerRadius="8,8,0,0" Padding="10,5"
+                    HorizontalAlignment="Right">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding PlayerName}" Foreground="White" FontWeight="SemiBold"/>
+                    <TextBlock Text="   "/>
+                    <Border Background="#F0F0F0" CornerRadius="2" Padding="5,0">
+                        <TextBlock Text="{Binding CurrentRatingText}" FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                    </Border>
+                    <!-- Collapsed entirely (not just blank) while the game's start time is unknown -
+                         otherwise the spacer TextBlocks and chip padding leave a hollow gap here. -->
+                    <StackPanel Orientation="Horizontal"
+                                Visibility="{Binding HasGameSession, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="   "/>
+                        <TextBlock Text="{Binding SessionDurationText}" Foreground="#CCFFFFFF"/>
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding HasSessionResult, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="   "/>
+                            <Border Background="{Binding SessionChipBackground}" CornerRadius="2" Padding="5,0">
+                                <TextBlock Text="{Binding SessionSummaryText}" FontWeight="Bold" Foreground="{Binding SessionBrush}"/>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- logo (left) - chips (fill) - hamburger menu (right). Top-left only rounded by
+                 default: the session bar above (right-aligned) already caps the top-right corner,
+                 so rounding it here too would show as a notch right under the session bar's own
+                 square bottom-right corner. Toggled to both-top-rounded when that bar is hidden -
+                 see ShowPlayerBarMenuItem_Click. -->
+            <Border x:Name="ExpandedBar"
+                    Background="#B3000000"
+                    CornerRadius="8,0,0,0"
+                    Padding="4,4,4,0">
+            <DockPanel LastChildFill="True">
+                <!-- Width bound to its own ActualHeight keeps it a square matching the chip row's
+                     height. That trick has to live on this Button, not the Image directly - an
+                     Image with Stretch="Uniform" ties its own width to its height (aspect lock), so
+                     binding its Width to its own ActualHeight collapses to a stable 0x0 fixed point.
+                     The logo is the menu's only entry point now - there's no separate hamburger. -->
+                <Button x:Name="LogoButton" DockPanel.Dock="Left"
+                        Style="{StaticResource IconButtonStyle}" Padding="0" Margin="0,0,2,0"
+                        Width="{Binding RelativeSource={RelativeSource Self}, Path=ActualHeight}"
+                        Click="LogoButton_Click">
+                    <Image Source="{StaticResource LogoImageNoBackground}" Stretch="Uniform"/>
+
+                    <!-- Native ContextMenu, not a custom Popup - "Refresh every"/"Opacity"/"Size"
+                         are plain MenuItems with children, so WPF gives them the standard
+                         cascading side-flyout submenu (with checkmarks) for free. -->
+                    <Button.ContextMenu>
+                        <ContextMenu x:Name="HamburgerContextMenu">
+                            <MenuItem Header="Refresh Now" Click="RefreshNowMenuItem_Click"/>
+                            <MenuItem Header="Refresh every">
+                                <MenuItem x:Name="Interval2MinMenuItem" Header="2 min"
+                                          IsCheckable="True" Click="Interval2Min_Click"/>
+                                <MenuItem x:Name="Interval5MinMenuItem" Header="5 min"
+                                          IsCheckable="True" Click="Interval5Min_Click"/>
+                                <MenuItem x:Name="Interval10MinMenuItem" Header="10 min"
+                                          IsCheckable="True" Click="Interval10Min_Click"/>
+                            </MenuItem>
+                            <MenuItem Header="Opacity">
+                                <MenuItem x:Name="Opacity100MenuItem" Header="100%"
+                                          IsCheckable="True" Click="Opacity100_Click"/>
+                                <MenuItem x:Name="Opacity75MenuItem" Header="75%"
+                                          IsCheckable="True" Click="Opacity75_Click"/>
+                                <MenuItem x:Name="Opacity50MenuItem" Header="50%"
+                                          IsCheckable="True" Click="Opacity50_Click"/>
+                                <MenuItem x:Name="Opacity25MenuItem" Header="25%"
+                                          IsCheckable="True" Click="Opacity25_Click"/>
+                            </MenuItem>
+                            <MenuItem Header="Size">
+                                <MenuItem x:Name="SmallSizeMenuItem" Header="Small"
+                                          IsCheckable="True" Click="SmallSize_Click"/>
+                                <MenuItem x:Name="MediumSizeMenuItem" Header="Medium"
+                                          IsCheckable="True" Click="MediumSize_Click"/>
+                                <MenuItem x:Name="LargeSizeMenuItem" Header="Large"
+                                          IsCheckable="True" Click="LargeSize_Click"/>
+                            </MenuItem>
+                            <MenuItem Header="Display">
+                                <MenuItem x:Name="OnlyOverTekkenMenuItem" Header="Only over Tekken 8"
+                                          IsCheckable="True" Click="OnlyOverTekkenMenuItem_Click"/>
+                                <MenuItem x:Name="AlwaysShowMenuItem" Header="Always show"
+                                          IsCheckable="True" Click="AlwaysShowMenuItem_Click"/>
+                            </MenuItem>
+                            <MenuItem x:Name="ShowPlayerBarMenuItem" Header="Show Player Bar"
+                                      IsCheckable="True" IsChecked="True" Click="ShowPlayerBarMenuItem_Click"/>
+                            <Separator/>
+                            <MenuItem Header="Minimize" Click="MinimizeMenuItem_Click"/>
+                            <MenuItem x:Name="StartWithTekkenMenuItem" Header="Start with Tekken 8"
+                                      IsCheckable="True" Click="StartWithTekkenMenuItem_Click"/>
+                            <MenuItem Header="Change Player..." Click="ChangePlayerMenuItem_Click"/>
+                            <MenuItem Header="About" Click="AboutMenuItem_Click"/>
+                            <MenuItem Header="Exit" Click="ExitMenuItem_Click"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+
+                <!-- OpacityMask lives on the ScrollViewer (the chips only), not the Border above -
+                     that way a chip trailing off the fixed width fades to transparent while the
+                     black background itself stays fully solid all the way to the edge. Each edge's
+                     fade is toggled in code-behind (see UpdateChipsFadeMask) based on whether that
+                     side actually has more chips scrolled out of view - otherwise the first/last
+                     chip would fade even when there's nothing hidden behind it. -->
+                <ScrollViewer x:Name="ChipsScrollViewer"
+                              HorizontalScrollBarVisibility="Hidden"
+                              VerticalScrollBarVisibility="Disabled"
+                              VerticalContentAlignment="Center"
+                              PreviewMouseWheel="ChipsScrollViewer_PreviewMouseWheel"
+                              ScrollChanged="ChipsScrollViewer_ScrollChanged">
+                    <ScrollViewer.OpacityMask>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop x:Name="LeftFadeStart" Color="#FFFFFFFF" Offset="0"/>
+                            <GradientStop x:Name="LeftFadeEnd" Color="#FFFFFFFF" Offset="0.03"/>
+                            <GradientStop x:Name="RightFadeStart" Color="#FFFFFFFF" Offset="0.97"/>
+                            <GradientStop x:Name="RightFadeEnd" Color="#FFFFFFFF" Offset="1"/>
+                        </LinearGradientBrush>
+                    </ScrollViewer.OpacityMask>
+                    <ItemsControl ItemsSource="{Binding Matches}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="White"
+                                        CornerRadius="4"
+                                        Margin="2,0"
+                                        Padding="6"
+                                        VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding OpponentName}"
+                                                   Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold"/>
+                                        <TextBlock Text=" · " Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="{Binding OpponentCharacter}"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <Border Background="{Binding DeltaChipBackground}" CornerRadius="2" Padding="4,0" Margin="6,0,0,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Path Data="{Binding DeltaIcon}"
+                                                      Stroke="{Binding ResultBrush}"
+                                                      StrokeThickness="1.4"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round"
+                                                      StrokeLineJoin="Round"
+                                                      Width="8" Height="8" Stretch="Uniform"
+                                                      VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding DeltaMagnitudeText}"
+                                                           FontWeight="Bold" Margin="4,0,0,0"
+                                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Text="  "/>
+                                        <Border Background="Black" CornerRadius="2" Padding="5,0">
+                                            <TextBlock Text="{Binding SetScore}"
+                                                       FontWeight="Bold" Foreground="White"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- Minimized state: everything above collapses to this small pull-tab, centered, peeking
+             up from the bottom edge. Its chevron-up expands the bar back. -->
+        <Border x:Name="MinimizedTab"
+                Visibility="Collapsed"
+                Background="#B3000000"
+                CornerRadius="8,8,0,0"
+                Width="48" Height="20"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="MinimizedTabTransform"/>
+            </Border.RenderTransform>
+            <Button Style="{StaticResource IconButtonStyle}" Padding="0" Click="ExpandButton_Click">
+                <Path Data="M18 15 12 9 6 15"
+                      Stroke="White" StrokeThickness="2"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      Width="14" Height="14" Stretch="Uniform"/>
+            </Button>
+        </Border>
+    </Grid>
+</Window>
